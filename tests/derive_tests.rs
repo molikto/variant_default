@@ -134,3 +134,25 @@ fn test_all_variants_skipped() {
     assert_eq!(AllSkipped::variant_default(AllSkippedKind::B), None);
     assert_eq!(AllSkipped::variant_default(AllSkippedKind::C), None);
 }
+
+#[test]
+fn test_default_discriminant_name() {
+    // Without #[strum_discriminants(name(...))], strum generates {EnumName}Discriminants
+    #[derive(VariantDefault, EnumDiscriminants, Clone, PartialEq, Debug)]
+    enum MyEnum {
+        Foo,
+        Bar(i32),
+        #[variant_default(skip)]
+        Baz { x: String },
+    }
+
+    assert_eq!(
+        MyEnum::variant_default(MyEnumDiscriminants::Foo),
+        Some(MyEnum::Foo)
+    );
+    assert_eq!(
+        MyEnum::variant_default(MyEnumDiscriminants::Bar),
+        Some(MyEnum::Bar(0))
+    );
+    assert_eq!(MyEnum::variant_default(MyEnumDiscriminants::Baz), None);
+}

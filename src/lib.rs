@@ -51,4 +51,10 @@ pub trait VariantDefault: IntoDiscriminant + Sized {
     ///
     /// Returns `None` if the variant has `#[variant_default(skip)]`.
     fn variant_default(d: Self::Discriminant) -> Option<Self>;
+
+    /// Change to the variant specified by the discriminant, by default 
+    /// it just calls `variant_default`.
+    fn change_to_variant(&self, d: Self::Discriminant) -> Option<Self> {
+        Self::variant_default(d)
+    }
 }

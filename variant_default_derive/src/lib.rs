@@ -1,11 +1,11 @@
 use proc_macro::TokenStream;
 use quote::quote;
-use syn::{parse_macro_input, Data, DeriveInput, Fields};
+use syn::{parse_macro_input, Data, DeriveInput, Fields, Meta};
 
 /// Derive macro for the `VariantDefault` trait.
 ///
-/// Use the `#[variant_default]` attribute on enum variants to specify
-/// the default value for that variant's discriminant.
+/// All variants have a default value by default (using `Default::default()` for fields).
+/// Use `#[variant_default(skip)]` to opt-out a variant from having a default.
 ///
 /// # Example
 ///
@@ -16,10 +16,9 @@ use syn::{parse_macro_input, Data, DeriveInput, Fields};
 /// #[derive(VariantDefault, EnumDiscriminants, Clone)]
 /// #[strum_discriminants(name(MyEnumKind))]
 /// enum MyEnum {
-///     #[variant_default]
 ///     UnitVariant,
-///     #[variant_default]
 ///     TupleVariant(i32, String),
+///     #[variant_default(skip)]
 ///     NoDefault { x: i32 },
 /// }
 /// ```
@@ -42,12 +41,18 @@ pub fn derive_variant_default(input: TokenStream) -> TokenStream {
 
     for variant in variants {
         let variant_ident = &variant.ident;
-        let has_default_attr = variant
-            .attrs
-            .iter()
-            .any(|attr| attr.path().is_ident("variant_default"));
+        let is_skipped = variant.attrs.iter().any(|attr| {
+            if !attr.path().is_ident("variant_default") {
+                return false;
+            }
+            if let Meta::List(meta_list) = &attr.meta {
+                meta_list.tokens.to_string() == "skip"
+            } else {
+                false
+            }
+        });
 
-        if has_default_attr {
+        if !is_skipped {
             let constructor = match &variant.fields {
                 Fields::Unit => quote! { #name::#variant_ident },
                 Fields::Unnamed(fields) => {

@@ -8,10 +8,9 @@ fn test_unit_variant() {
     #[derive(VariantDefault, EnumDiscriminants, Clone, PartialEq, Debug)]
     #[strum_discriminants(name(UnitEnumKind))]
     enum UnitEnum {
-        #[variant_default]
         A,
-        #[variant_default]
         B,
+        #[variant_default(skip)]
         C,
     }
 
@@ -25,10 +24,9 @@ fn test_tuple_variant() {
     #[derive(VariantDefault, EnumDiscriminants, Clone, PartialEq, Debug)]
     #[strum_discriminants(name(TupleEnumKind))]
     enum TupleEnum {
-        #[variant_default]
         Single(i32),
-        #[variant_default]
         Double(String, bool),
+        #[variant_default(skip)]
         NoDefault(u8),
     }
 
@@ -48,10 +46,9 @@ fn test_named_variant() {
     #[derive(VariantDefault, EnumDiscriminants, Clone, PartialEq, Debug)]
     #[strum_discriminants(name(NamedEnumKind))]
     enum NamedEnum {
-        #[variant_default]
         Point { x: i32, y: i32 },
-        #[variant_default]
         Config { name: String, enabled: bool },
+        #[variant_default(skip)]
         NoDefault { value: u64 },
     }
 
@@ -74,13 +71,12 @@ fn test_mixed_variants() {
     #[derive(VariantDefault, EnumDiscriminants, Clone, PartialEq, Debug)]
     #[strum_discriminants(name(MixedEnumKind))]
     enum MixedEnum {
-        #[variant_default]
         Unit,
-        #[variant_default]
         Tuple(i32, String),
-        #[variant_default]
         Named { a: bool, b: Vec<u8> },
+        #[variant_default(skip)]
         NoDefaultUnit,
+        #[variant_default(skip)]
         NoDefaultTuple(f64),
     }
 
@@ -111,11 +107,8 @@ fn test_all_variants_have_default() {
     #[derive(VariantDefault, EnumDiscriminants, Clone, PartialEq, Debug)]
     #[strum_discriminants(name(AllDefaultKind))]
     enum AllDefault {
-        #[variant_default]
         A,
-        #[variant_default]
         B(i32),
-        #[variant_default]
         C { x: bool },
     }
 
@@ -125,16 +118,19 @@ fn test_all_variants_have_default() {
 }
 
 #[test]
-fn test_no_variants_have_default() {
+fn test_all_variants_skipped() {
     #[derive(VariantDefault, EnumDiscriminants, Clone, PartialEq, Debug)]
-    #[strum_discriminants(name(NoDefaultKind))]
-    enum NoDefault {
+    #[strum_discriminants(name(AllSkippedKind))]
+    enum AllSkipped {
+        #[variant_default(skip)]
         A,
+        #[variant_default(skip)]
         B(i32),
+        #[variant_default(skip)]
         C { x: bool },
     }
 
-    assert_eq!(NoDefault::variant_default(NoDefaultKind::A), None);
-    assert_eq!(NoDefault::variant_default(NoDefaultKind::B), None);
-    assert_eq!(NoDefault::variant_default(NoDefaultKind::C), None);
+    assert_eq!(AllSkipped::variant_default(AllSkippedKind::A), None);
+    assert_eq!(AllSkipped::variant_default(AllSkippedKind::B), None);
+    assert_eq!(AllSkipped::variant_default(AllSkippedKind::C), None);
 }

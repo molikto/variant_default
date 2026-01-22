@@ -1,5 +1,5 @@
 [package]
-name = "variant_default_derive"
+name = "variant-default-derive"
 version = "0.1.0"
 edition = "2021"
 

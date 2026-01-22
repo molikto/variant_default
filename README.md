@@ -14,7 +14,7 @@ Add to your `Cargo.toml`:
 
 ```toml
 [dependencies]
-variant_default = "0.1"
+variant-default = "0.1"
 strum = { version = "0.27", features = ["derive"] }
 ```
 

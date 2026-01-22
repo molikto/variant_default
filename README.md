@@ -1,4 +1,4 @@
-# variant_default
+# variant-default
 
 A derive macro for getting default values per enum variant.
 
